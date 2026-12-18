@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Overview &amp; Analytics · ApexCast Admin</title>
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+  </head>
+  <body data-admin-page="dashboard">
+    <div class="admin-layout">
+      <aside id="adminSidebar" class="sidebar" aria-label="Admin Navigation">
+        <div>
+          <a href="/admin/dashboard" class="brand-mark">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5">
+                <polygon points="6 3 20 12 6 21 6 3"></polygon>
+              </svg>
+            </span>
+            <span>ApexCast</span>
+          </a>
+          <nav class="sidebar-nav">
+            <div class="nav-group-label">Console</div>
+            <a href="/admin/dashboard" class="nav-link active">Overview</a>
+            <a href="/admin/events#create" class="nav-link">Create Event</a>
+            <a href="/admin/events#manage" class="nav-link">Manage Events</a>
+            <a href="/admin/live-studio" class="nav-link">Live Studio</a>
+            <a href="/admin/live-studio#media" class="nav-link">Media Library</a>
+            <div class="nav-group-label">Monetization &amp; Audience</div>
+            <a href="/admin/payments" class="nav-link">Payments</a>
+            <a href="/admin/dashboard#viewers" class="nav-link">Viewers</a>
+            <a href="/admin/dashboard#analytics" class="nav-link">Analytics</a>
+            <div class="nav-group-label">Owner Controls</div>
+            <a href="/admin/settings#security" class="nav-link">Security</a>
+            <a href="/admin/settings#platform" class="nav-link">Settings</a>
+          </nav>
+        </div>
+        <div class="sidebar-footer">
+          <div id="ownerEmailDisplay" class="owner-identity">Owner</div>
+          <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Sign Out</button>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+            <h1 class="page-title">Broadcast Overview</h1>
+          </div>
+          <div class="topbar-actions">
+            <a href="/admin/events#create" class="btn btn-secondary">New Event</a>
+            <button type="button" id="emergencyShutdownBtn" class="btn btn-danger">Emergency Shutdown</button>
+          </div>
+        </header>
+
+        <main class="content-body">
+          <div id="globalAlert" class="alert hidden" role="alert"></div>
+
+          <section class="kpi-grid" aria-label="Key Metrics">
+            <article class="surface">
+              <div class="kpi-label">Concurrent Viewers</div>
+              <div id="kpiConcurrent" class="kpi-value">0</div>
+              <div class="kpi-meta">Live WebSocket presence</div>
+            </article>
+            <article class="surface">
+              <div class="kpi-label">Total Revenue</div>
+              <div id="kpiRevenue" class="kpi-value">₹0</div>
+              <div id="gatewayStatusMeta" class="kpi-meta">Loading gateway status</div>
+            </article>
+            <article class="surface">
+              <div class="kpi-label">Verified Paid Viewers</div>
+              <div id="kpiPaidViewers" class="kpi-value">0</div>
+              <div class="kpi-meta">Active access grants</div>
+            </article>
+            <article class="surface">
+              <div class="kpi-label">Live / Total Events</div>
+              <div id="kpiLiveEvents" class="kpi-value">0 / 0</div>
+              <div class="kpi-meta">Private broadcast channels</div>
+            </article>
+          </section>
+
+          <section class="surface">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Broadcast Events</h2>
+                <p class="section-subtitle">Concurrent audience, paid tickets, and studio shortcuts.</p>
+              </div>
+              <a href="/admin/events" class="btn btn-secondary btn-sm">Manage All Events</a>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Event Title</th>
+                    <th>Status</th>
+                    <th class="text-right">Watching Now</th>
+                    <th class="text-right">Paid Viewers</th>
+                    <th class="text-right">Revenue</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewEventsBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="viewers" class="surface">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Live Connected Viewers</h2>
+                <p class="section-subtitle">Real-time authenticated viewer connections tracked via 15s heartbeat.</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Viewer</th>
+                    <th>Event Slug</th>
+                    <th>IP Address</th>
+                    <th>Connected At</th>
+                    <th>State</th>
+                  </tr>
+                </thead>
+                <tbody id="liveViewersBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="analytics" class="surface">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Audience &amp; Egress Telemetry</h2>
+                <p id="analyticsSummary" class="section-subtitle">Loading viewer telemetry...</p>
+              </div>
+            </div>
+            <div id="analyticsBars" class="analytics-bars" aria-label="Concurrent viewer timeline"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/assets/js/admin.js"></script>
+  </body>
+</html>

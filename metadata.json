@@ -1,0 +1,6 @@
+{
+  "name": "ApexCast Private Broadcast",
+  "description": "Owner-controlled private one-to-many paid live video broadcasting platform with 2FA admin studio, media composition, and scalable viewer delivery.",
+  "requestFramePermissions": ["display-capture"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

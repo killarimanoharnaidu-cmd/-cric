@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Event Ticket Checkout · ApexCast</title>
+    <meta name="description" content="Complete secure ticket checkout to unlock private live broadcast access." />
+    <link rel="stylesheet" href="/assets/css/public.css" />
+  </head>
+  <body data-public-page="payment">
+    <header class="public-header">
+      <a href="/" class="public-brand">ApexCast</a>
+      <a id="backToEventLink" href="/" class="player-btn">Back to Event</a>
+    </header>
+
+    <main class="public-main">
+      <section class="checkout-card">
+        <h1 id="payEventTitle" class="checkout-title">Event Checkout</h1>
+        <p id="payEventSchedule" class="event-card-meta tabular"></p>
+        <p id="gatewayModeNote" class="event-card-meta"></p>
+        <div id="checkoutPriceDisplay" class="checkout-price"></div>
+
+        <div id="checkoutAlert" class="alert hidden" role="alert"></div>
+
+        <form id="checkoutForm" class="form-stack">
+          <div class="field">
+            <label for="checkoutName">Full Name</label>
+            <input id="checkoutName" class="input" type="text" required placeholder="Your Name" />
+          </div>
+          <div class="field">
+            <label for="checkoutEmail">Email Address</label>
+            <input id="checkoutEmail" class="input" type="email" required placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <label for="checkoutPhone">Phone Number</label>
+            <input id="checkoutPhone" class="input tabular" type="tel" placeholder="+91 98765 43210" />
+          </div>
+          <div class="field">
+            <label for="checkoutMethod">Payment Method</label>
+            <select id="checkoutMethod" class="select">
+              <option value="upi">UPI (GPay, PhonePe, Paytm, BHIM)</option>
+              <option value="card">Credit / Debit Card</option>
+              <option value="netbanking">Net Banking (India)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Pay &amp; Unlock Broadcast</button>
+        </form>
+
+        <div id="sandboxVerificationBox" class="sandbox-box hidden">
+          <div class="event-card-meta">
+            Sandbox Order: <strong id="sandboxOrderId" class="tabular"></strong>
+          </div>
+          <div class="sandbox-actions">
+            <button type="button" id="sandboxPaySuccessBtn" class="btn btn-success">Verify Paid Webhook (Test)</button>
+            <button type="button" id="sandboxPayFailBtn" class="btn btn-secondary">Simulate Failed Payment</button>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <form id="restoreAccessForm" class="form-stack">
+          <div class="field">
+            <label for="restoreEmail">Already paid? Verify by Email</label>
+            <input id="restoreEmail" class="input" type="email" required placeholder="you@example.com" />
+          </div>
+          <button type="submit" class="btn btn-secondary">Verify Ticket</button>
+        </form>
+      </section>
+    </main>
+
+    <script type="module" src="/assets/js/public.js"></script>
+  </body>
+</html>

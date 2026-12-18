@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Events Management · ApexCast Admin</title>
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+  </head>
+  <body data-admin-page="events">
+    <div class="admin-layout">
+      <aside id="adminSidebar" class="sidebar" aria-label="Admin Navigation">
+        <div>
+          <a href="/admin/dashboard" class="brand-mark">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5">
+                <polygon points="6 3 20 12 6 21 6 3"></polygon>
+              </svg>
+            </span>
+            <span>ApexCast</span>
+          </a>
+          <nav class="sidebar-nav">
+            <div class="nav-group-label">Console</div>
+            <a href="/admin/dashboard" class="nav-link">Overview</a>
+            <a href="/admin/events#create" class="nav-link active">Create Event</a>
+            <a href="/admin/events#manage" class="nav-link">Manage Events</a>
+            <a href="/admin/live-studio" class="nav-link">Live Studio</a>
+            <a href="/admin/live-studio#media" class="nav-link">Media Library</a>
+            <div class="nav-group-label">Monetization &amp; Audience</div>
+            <a href="/admin/payments" class="nav-link">Payments</a>
+            <a href="/admin/dashboard#viewers" class="nav-link">Viewers</a>
+            <a href="/admin/dashboard#analytics" class="nav-link">Analytics</a>
+            <div class="nav-group-label">Owner Controls</div>
+            <a href="/admin/settings#security" class="nav-link">Security</a>
+            <a href="/admin/settings#platform" class="nav-link">Settings</a>
+          </nav>
+        </div>
+        <div class="sidebar-footer">
+          <div id="ownerEmailDisplay" class="owner-identity">Owner</div>
+          <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Sign Out</button>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+            <h1 class="page-title">Events &amp; Unique Links</h1>
+          </div>
+          <div class="topbar-actions">
+            <a href="/admin/live-studio" class="btn btn-primary">Open Live Studio</a>
+            <button type="button" id="emergencyShutdownBtn" class="btn btn-danger">Emergency Shutdown</button>
+          </div>
+        </header>
+
+        <main class="content-body">
+          <div id="globalAlert" class="alert hidden" role="alert"></div>
+
+          <section id="create" class="surface">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Create Broadcast Event</h2>
+                <p class="section-subtitle">Generates an unguessable public event link and dedicated checkout link.</p>
+              </div>
+            </div>
+            <form id="createEventForm" class="form-grid">
+              <div class="field">
+                <label for="eventTitle">Event Title</label>
+                <input id="eventTitle" class="input" type="text" placeholder="Executive Keynote 2026" required />
+              </div>
+              <div class="field">
+                <label for="eventScheduledAt">Scheduled Date &amp; Time</label>
+                <input id="eventScheduledAt" class="input" type="datetime-local" required />
+              </div>
+              <div class="field field-full">
+                <label for="eventDescription">Description</label>
+                <textarea id="eventDescription" class="textarea" placeholder="Private paid broadcast details visible to invited viewers."></textarea>
+              </div>
+              <div class="field">
+                <label for="eventPriceInr">Access Price (INR ₹ — 0 = Free)</label>
+                <input id="eventPriceInr" class="input tabular" type="number" min="0" step="1" value="0" required />
+              </div>
+              <div class="field">
+                <label for="eventMaxQuality">Max Stream Quality</label>
+                <select id="eventMaxQuality" class="select">
+                  <option value="1080p">1080p Full HD</option>
+                  <option value="720p">720p HD</option>
+                  <option value="1440p">1440p QHD</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="eventHlsOrigin">External LL-HLS CDN Origin URL (Optional for 10M+ Scale)</label>
+                <input id="eventHlsOrigin" class="input" type="url" placeholder="https://cdn.yourdomain.com/live/master.m3u8" />
+              </div>
+              <div class="field">
+                <label for="eventWatermark">Viewer Watermark Text (Optional)</label>
+                <input id="eventWatermark" class="input" type="text" placeholder="Private Broadcast" />
+              </div>
+              <div class="field">
+                <label class="checkbox-row">
+                  <input id="eventPublicEnabled" type="checkbox" checked />
+                  <span>Enable public event URL immediately</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="eventRequirePayment" type="checkbox" />
+                  <span>Require paid ticket (leave unchecked for free access)</span>
+                </label>
+              </div>
+              <div class="field">
+                <label class="checkbox-row">
+                  <input id="eventAllowPip" type="checkbox" checked />
+                  <span>Allow Picture-in-Picture (PiP)</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="eventAllowQuality" type="checkbox" checked />
+                  <span>Allow viewer quality selection</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="eventAllowViewerPause" type="checkbox" checked />
+                  <span>Allow viewer play/pause control</span>
+                </label>
+              </div>
+              <div class="field field-full">
+                <button type="submit" class="btn btn-primary">Create Event &amp; Generate Unique URL</button>
+              </div>
+            </form>
+          </section>
+
+          <section id="editEventSection" class="surface hidden">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Edit Event Settings</h2>
+                <p id="editEventSlugHint" class="section-subtitle">Update any event value without changing its link.</p>
+              </div>
+              <button type="button" id="cancelEditEventBtn" class="btn btn-secondary btn-sm">Close Editor</button>
+            </div>
+            <form id="editEventForm" class="form-grid">
+              <input id="editEventId" type="hidden" />
+              <div class="field">
+                <label for="editEventTitle">Event Title</label>
+                <input id="editEventTitle" class="input" type="text" required />
+              </div>
+              <div class="field">
+                <label for="editEventScheduledAt">Scheduled Date &amp; Time</label>
+                <input id="editEventScheduledAt" class="input" type="datetime-local" required />
+              </div>
+              <div class="field field-full">
+                <label for="editEventDescription">Description</label>
+                <textarea id="editEventDescription" class="textarea"></textarea>
+              </div>
+              <div class="field">
+                <label for="editEventPriceInr">Ticket Price (INR ₹)</label>
+                <input id="editEventPriceInr" class="input tabular" type="number" min="0" step="1" required />
+              </div>
+              <div class="field">
+                <label for="editEventStatus">Event Status</label>
+                <select id="editEventStatus" class="select">
+                  <option value="scheduled">Scheduled</option>
+                  <option value="live">Live</option>
+                  <option value="paused">Paused</option>
+                  <option value="ended">Ended</option>
+                  <option value="archived">Archived</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="editEventMaxQuality">Max Stream Quality</label>
+                <select id="editEventMaxQuality" class="select">
+                  <option value="1080p">1080p Full HD</option>
+                  <option value="720p">720p HD</option>
+                  <option value="1440p">1440p QHD</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="editEventHlsOrigin">External LL-HLS CDN Origin URL</label>
+                <input id="editEventHlsOrigin" class="input" type="url" />
+              </div>
+              <div class="field field-full">
+                <label for="editEventWatermark">Viewer Watermark Text</label>
+                <input id="editEventWatermark" class="input" type="text" />
+              </div>
+              <div class="field">
+                <label class="checkbox-row">
+                  <input id="editEventPublicEnabled" type="checkbox" />
+                  <span>Public event URL enabled</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="editEventRequirePayment" type="checkbox" />
+                  <span>Require verified ticket payment</span>
+                </label>
+              </div>
+              <div class="field">
+                <label class="checkbox-row">
+                  <input id="editEventAllowPip" type="checkbox" />
+                  <span>Allow Picture-in-Picture (PiP)</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="editEventAllowQuality" type="checkbox" />
+                  <span>Allow viewer quality selection</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="editEventAllowViewerPause" type="checkbox" />
+                  <span>Allow viewer play/pause control</span>
+                </label>
+              </div>
+              <div class="field field-full">
+                <button type="submit" class="btn btn-primary">Save Event Changes</button>
+              </div>
+            </form>
+          </section>
+
+          <section id="manage" class="surface">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Manage Events</h2>
+                <p class="section-subtitle">Edit event values, copy unguessable links, toggle public access, rotate URLs, or archive events.</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Event &amp; Unique Path</th>
+                    <th>Scheduled</th>
+                    <th class="text-right">Price</th>
+                    <th>Status</th>
+                    <th class="text-right">Live / Paid</th>
+                    <th>Public Access</th>
+                    <th>Controls</th>
+                  </tr>
+                </thead>
+                <tbody id="eventsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/assets/js/admin.js"></script>
+  </body>
+</html>

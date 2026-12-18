@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Owner Sign In · ApexCast Studio</title>
+    <meta name="description" content="Private owner-only authentication portal for ApexCast live broadcasting." />
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+  </head>
+  <body data-admin-page="login">
+    <main class="auth-viewport">
+      <section class="auth-panel" aria-labelledby="authHeading">
+        <div class="brand-mark">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="6 3 20 12 6 21 6 3"></polygon>
+            </svg>
+          </span>
+          <span>ApexCast Control</span>
+        </div>
+
+        <h1 id="authHeading" class="auth-heading">Owner Authentication</h1>
+        <p class="auth-subtitle">Private broadcast console. Owner-only access with two-factor security.</p>
+
+        <div id="authAlert" class="alert hidden" role="alert"></div>
+
+        <!-- First-Run Owner Setup Form -->
+        <form id="claimForm" class="form-stack hidden">
+          <div class="field">
+            <label for="claimDisplayName">Owner Display Name</label>
+            <input id="claimDisplayName" class="input" type="text" value="Platform Owner" required />
+          </div>
+          <div class="field">
+            <label for="claimEmail">Owner Email</label>
+            <input id="claimEmail" class="input" type="email" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="claimPassword">Create Master Password (min 10 chars, upper, lower, digit)</label>
+            <input id="claimPassword" class="input" type="password" required autocomplete="new-password" />
+          </div>
+          <button type="submit" class="btn btn-primary">Claim Owner Console</button>
+        </form>
+
+        <!-- Post-Claim 2FA QR Enrollment -->
+        <div id="claimQrSection" class="form-stack hidden">
+          <p class="auth-subtitle">Scan this QR code in Google Authenticator or Authy, then verify your 6-digit code to activate 2FA.</p>
+          <div id="claimQrBox" class="qr-box"></div>
+          <p class="media-sub">Manual setup key: <strong id="claimTotpSecret" class="tabular"></strong></p>
+          <form id="claimEnable2faForm" class="form-stack">
+            <div class="field">
+              <label for="claimTotpCode">6-Digit Authenticator Code</label>
+              <input id="claimTotpCode" class="input tabular" type="text" inputmode="numeric" maxlength="6" placeholder="000000" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Activate 2FA &amp; Enter Dashboard</button>
+            <button type="button" id="skipClaim2faBtn" class="btn btn-secondary">Configure 2FA Later</button>
+          </form>
+        </div>
+
+        <!-- Standard Owner Login Form -->
+        <form id="loginForm" class="form-stack hidden">
+          <div class="field">
+            <label for="loginEmail">Owner Email</label>
+            <input id="loginEmail" class="input" type="email" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" class="input" type="password" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary">Sign In</button>
+        </form>
+
+        <!-- 2FA Challenge Form -->
+        <form id="twoFaForm" class="form-stack hidden">
+          <div class="field">
+            <label for="twoFaCode">Two-Factor Authentication Code</label>
+            <input id="twoFaCode" class="input tabular" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit TOTP code" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Verify &amp; Continue</button>
+        </form>
+
+        <hr class="divider" />
+
+        <button type="button" id="googleSignInBtn" class="btn btn-secondary">
+          Sign In with Owner Google Account
+        </button>
+      </section>
+    </main>
+    <script type="module" src="/assets/js/admin.js"></script>
+  </body>
+</html>

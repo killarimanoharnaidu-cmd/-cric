@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payments &amp; Viewer Access · ApexCast Admin</title>
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+  </head>
+  <body data-admin-page="payments">
+    <div class="admin-layout">
+      <aside id="adminSidebar" class="sidebar" aria-label="Admin Navigation">
+        <div>
+          <a href="/admin/dashboard" class="brand-mark">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5">
+                <polygon points="6 3 20 12 6 21 6 3"></polygon>
+              </svg>
+            </span>
+            <span>ApexCast</span>
+          </a>
+          <nav class="sidebar-nav">
+            <div class="nav-group-label">Console</div>
+            <a href="/admin/dashboard" class="nav-link">Overview</a>
+            <a href="/admin/events#create" class="nav-link">Create Event</a>
+            <a href="/admin/events#manage" class="nav-link">Manage Events</a>
+            <a href="/admin/live-studio" class="nav-link">Live Studio</a>
+            <a href="/admin/live-studio#media" class="nav-link">Media Library</a>
+            <div class="nav-group-label">Monetization &amp; Audience</div>
+            <a href="/admin/payments" class="nav-link active">Payments</a>
+            <a href="/admin/dashboard#viewers" class="nav-link">Viewers</a>
+            <a href="/admin/dashboard#analytics" class="nav-link">Analytics</a>
+            <div class="nav-group-label">Owner Controls</div>
+            <a href="/admin/settings#security" class="nav-link">Security</a>
+            <a href="/admin/settings#platform" class="nav-link">Settings</a>
+          </nav>
+        </div>
+        <div class="sidebar-footer">
+          <div id="ownerEmailDisplay" class="owner-identity">Owner</div>
+          <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Sign Out</button>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+            <h1 class="page-title">Payments &amp; Access Control</h1>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" id="emergencyShutdownBtn" class="btn btn-danger">Emergency Shutdown</button>
+          </div>
+        </header>
+
+        <main class="content-body">
+          <div id="globalAlert" class="alert hidden" role="alert"></div>
+          <div id="gatewayConfigBanner" class="alert alert-warning"></div>
+
+          <section class="kpi-grid">
+            <article class="surface">
+              <div class="kpi-label">Verified Revenue</div>
+              <div id="payTotalRevenue" class="kpi-value">₹0</div>
+            </article>
+            <article class="surface">
+              <div class="kpi-label">Successful Payments</div>
+              <div id="payPaidCount" class="kpi-value">0</div>
+            </article>
+            <article class="surface">
+              <div class="kpi-label">Pending Checkouts</div>
+              <div id="payPendingCount" class="kpi-value">0</div>
+            </article>
+            <article class="surface">
+              <div class="kpi-label">Refunded Orders</div>
+              <div id="payRefundedCount" class="kpi-value">0</div>
+            </article>
+          </section>
+
+          <section class="surface">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Transaction History</h2>
+                <p class="section-subtitle">All payments are verified exclusively via server-side HMAC webhooks.</p>
+              </div>
+              <div class="filter-bar">
+                <button type="button" class="tab-btn active" data-txn-filter="all">All</button>
+                <button type="button" class="tab-btn" data-txn-filter="paid">Paid</button>
+                <button type="button" class="tab-btn" data-txn-filter="pending">Pending</button>
+                <button type="button" class="tab-btn" data-txn-filter="failed">Failed</button>
+                <button type="button" class="tab-btn" data-txn-filter="refunded">Refunded</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Event</th>
+                    <th>Viewer</th>
+                    <th>Method</th>
+                    <th class="text-right">Amount</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="transactionsBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="surface">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Manual Viewer Access Grant</h2>
+                <p class="section-subtitle">Grant complimentary private access to a specific viewer email.</p>
+              </div>
+            </div>
+            <form id="grantAccessForm" class="form-grid">
+              <div class="field">
+                <label for="grantEventSelect">Event</label>
+                <select id="grantEventSelect" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="grantViewerName">Viewer Name</label>
+                <input id="grantViewerName" class="input" type="text" placeholder="VIP Guest" required />
+              </div>
+              <div class="field">
+                <label for="grantViewerEmail">Viewer Email</label>
+                <input id="grantViewerEmail" class="input" type="email" placeholder="guest@example.com" required />
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-primary">Grant Private Access</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="surface">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Viewer Access Permissions</h2>
+                <p class="section-subtitle">Revoking access immediately disconnects active viewer streams.</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Viewer</th>
+                    <th>Granted By</th>
+                    <th>Access Status</th>
+                    <th>Last Watched</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="viewerAccessBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/assets/js/admin.js"></script>
+  </body>
+</html>

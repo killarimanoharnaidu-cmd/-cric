@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Production Studio · ApexCast Admin</title>
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+  </head>
+  <body data-admin-page="live-studio">
+    <div class="admin-layout">
+      <aside id="adminSidebar" class="sidebar" aria-label="Admin Navigation">
+        <div>
+          <a href="/admin/dashboard" class="brand-mark">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5">
+                <polygon points="6 3 20 12 6 21 6 3"></polygon>
+              </svg>
+            </span>
+            <span>ApexCast</span>
+          </a>
+          <nav class="sidebar-nav">
+            <div class="nav-group-label">Console</div>
+            <a href="/admin/dashboard" class="nav-link">Overview</a>
+            <a href="/admin/events#create" class="nav-link">Create Event</a>
+            <a href="/admin/events#manage" class="nav-link">Manage Events</a>
+            <a href="/admin/live-studio" class="nav-link active">Live Studio</a>
+            <a href="/admin/live-studio#media" class="nav-link">Media Library</a>
+            <div class="nav-group-label">Monetization &amp; Audience</div>
+            <a href="/admin/payments" class="nav-link">Payments</a>
+            <a href="/admin/dashboard#viewers" class="nav-link">Viewers</a>
+            <a href="/admin/dashboard#analytics" class="nav-link">Analytics</a>
+            <div class="nav-group-label">Owner Controls</div>
+            <a href="/admin/settings#security" class="nav-link">Security</a>
+            <a href="/admin/settings#platform" class="nav-link">Settings</a>
+          </nav>
+        </div>
+        <div class="sidebar-footer">
+          <div id="ownerEmailDisplay" class="owner-identity">Owner</div>
+          <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Sign Out</button>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+            <h1 class="page-title">Live Production Studio</h1>
+          </div>
+          <div class="topbar-actions">
+            <a id="studioPublicLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary">Viewer Link</a>
+            <button type="button" id="emergencyShutdownBtn" class="btn btn-danger">Emergency Shutdown</button>
+          </div>
+        </header>
+
+        <main class="content-body">
+          <div id="globalAlert" class="alert hidden" role="alert"></div>
+
+          <section class="surface">
+            <div class="form-grid">
+              <div class="field">
+                <label for="studioEventSelect">Active Broadcast Event</label>
+                <select id="studioEventSelect" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="studioQualitySelect">Screen Broadcast Quality</label>
+                <select id="studioQualitySelect" class="select">
+                  <option value="1080p30">1080p · 30 fps (4.0 Mbps)</option>
+                  <option value="1080p60">1080p · 60 fps (6.0 Mbps)</option>
+                  <option value="720p30">720p · 30 fps (2.2 Mbps)</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section class="studio-grid">
+            <!-- Mode 1: Program Monitor & Screen Share -->
+            <div class="surface">
+              <div class="section-header">
+                <div>
+                  <h2 class="section-title">Studio Program Monitor</h2>
+                  <p class="section-subtitle">Private preview before broadcasting. Viewers receive unified synchronized output.</p>
+                </div>
+              </div>
+
+              <div class="monitor-frame">
+                <video id="studioPreviewVideo" class="monitor-video hidden" playsinline></video>
+                <img id="studioPreviewImage" class="monitor-image hidden" alt="Live media preview" />
+                <div id="studioPreviewEmpty" class="monitor-empty">
+                  Select "Capture Screen" for Mode 1 or choose uploaded media on the right for Mode 2.
+                </div>
+              </div>
+
+              <div class="studio-controls-row">
+                <button type="button" id="startScreenBtn" class="btn btn-secondary">Capture Screen</button>
+                <button type="button" id="startCameraBtn" class="btn btn-secondary">Camera / Mic</button>
+                <button type="button" id="startCardFeedBtn" class="btn btn-secondary">Studio Live Card</button>
+                <button type="button" id="switchScreenBtn" class="btn btn-secondary">Change Source</button>
+                <button type="button" id="stopScreenBtn" class="btn btn-secondary">Stop Capture</button>
+                <button type="button" id="switchToScreenModeBtn" class="btn btn-secondary">Switch Output to Live Feed</button>
+              </div>
+
+              <div class="studio-controls-row">
+                <button type="button" id="goLiveBtn" class="btn btn-primary">Go Live</button>
+                <button type="button" id="pauseLiveBtn" class="btn btn-secondary">Pause Event</button>
+                <button type="button" id="resumeLiveBtn" class="btn btn-success">Resume Event</button>
+                <button type="button" id="endLiveBtn" class="btn btn-danger">End Broadcast</button>
+              </div>
+
+              <div class="telemetry-strip">
+                <div>
+                  <div class="telemetry-item-label">Event Status</div>
+                  <div id="telemetryStatus" class="telemetry-item-val">SCHEDULED</div>
+                </div>
+                <div>
+                  <div class="telemetry-item-label">Output Source</div>
+                  <div id="telemetryMode" class="telemetry-item-val">IDLE</div>
+                </div>
+                <div>
+                  <div class="telemetry-item-label">Ingest Health / Bitrate</div>
+                  <div class="telemetry-item-val"><span id="telemetryHealth">Idle</span> · <span id="telemetryBitrate">0 kbps</span></div>
+                </div>
+                <div>
+                  <div class="telemetry-item-label">Live Viewers</div>
+                  <div id="telemetryViewers" class="telemetry-item-val">0</div>
+                </div>
+                <div>
+                  <div class="telemetry-item-label">Session / HLS</div>
+                  <div id="telemetrySession" class="telemetry-item-val">Idle</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mode 2: Media Playback & Timeline -->
+            <div id="media" class="surface">
+              <div class="section-header">
+                <div>
+                  <h2 class="section-title">Media Playback &amp; Timeline</h2>
+                  <p class="section-subtitle">Insert images (JPG, PNG, WEBP) or videos (MP4, WebM) at any moment.</p>
+                </div>
+              </div>
+
+              <form id="uploadMediaForm" class="form-stack">
+                <div class="field">
+                  <label for="mediaTitleInput">Media Cue Title</label>
+                  <input id="mediaTitleInput" class="input" type="text" placeholder="Opening Title Slide or Intro Video" />
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="mediaSlotSelect">Timeline Placement</label>
+                    <select id="mediaSlotSelect" class="select">
+                      <option value="intro">Beginning (Intro)</option>
+                      <option value="mid">Middle (Break / Slide)</option>
+                      <option value="outro">Ending (Outro)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="mediaFileInput">Select Computer File</label>
+                    <input id="mediaFileInput" class="input" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,.mov" required />
+                  </div>
+                </div>
+                <button type="submit" id="uploadMediaBtn" class="btn btn-primary">Upload Media</button>
+              </form>
+
+              <div class="studio-controls-row">
+                <button type="button" id="pauseMediaBtn" class="btn btn-secondary btn-sm">Pause Active Video</button>
+                <button type="button" id="resumeMediaBtn" class="btn btn-secondary btn-sm">Resume Active Video</button>
+              </div>
+
+              <hr class="divider" />
+
+              <h3 class="section-title">Media Cue Library</h3>
+              <div id="mediaLibraryList" class="media-list"></div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/assets/js/admin.js"></script>
+  </body>
+</html>

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Security &amp; Platform Settings · ApexCast Admin</title>
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+  </head>
+  <body data-admin-page="settings">
+    <div class="admin-layout">
+      <aside id="adminSidebar" class="sidebar" aria-label="Admin Navigation">
+        <div>
+          <a href="/admin/dashboard" class="brand-mark">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5">
+                <polygon points="6 3 20 12 6 21 6 3"></polygon>
+              </svg>
+            </span>
+            <span>ApexCast</span>
+          </a>
+          <nav class="sidebar-nav">
+            <div class="nav-group-label">Console</div>
+            <a href="/admin/dashboard" class="nav-link">Overview</a>
+            <a href="/admin/events#create" class="nav-link">Create Event</a>
+            <a href="/admin/events#manage" class="nav-link">Manage Events</a>
+            <a href="/admin/live-studio" class="nav-link">Live Studio</a>
+            <a href="/admin/live-studio#media" class="nav-link">Media Library</a>
+            <div class="nav-group-label">Monetization &amp; Audience</div>
+            <a href="/admin/payments" class="nav-link">Payments</a>
+            <a href="/admin/dashboard#viewers" class="nav-link">Viewers</a>
+            <a href="/admin/dashboard#analytics" class="nav-link">Analytics</a>
+            <div class="nav-group-label">Owner Controls</div>
+            <a href="/admin/settings#security" class="nav-link active">Security</a>
+            <a href="/admin/settings#platform" class="nav-link">Settings</a>
+          </nav>
+        </div>
+        <div class="sidebar-footer">
+          <div id="ownerEmailDisplay" class="owner-identity">Owner</div>
+          <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Sign Out</button>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+            <h1 class="page-title">Security &amp; Settings</h1>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" id="emergencyShutdownBtn" class="btn btn-danger">Emergency Shutdown</button>
+          </div>
+        </header>
+
+        <main class="content-body">
+          <div id="globalAlert" class="alert hidden" role="alert"></div>
+
+          <section id="security" class="two-col">
+            <article class="surface">
+              <div class="section-header">
+                <div>
+                  <h2 class="section-title">Two-Factor Authentication (2FA)</h2>
+                  <p id="twoFaStatusText" class="section-subtitle">Checking 2FA status...</p>
+                </div>
+              </div>
+
+              <button type="button" id="setup2faBtn" class="btn btn-primary hidden">Set Up Authenticator App</button>
+
+              <div id="twoFaSetupPanel" class="form-stack hidden">
+                <div id="twoFaQrContainer" class="qr-box"></div>
+                <p class="media-sub">Manual TOTP Key: <strong id="twoFaManualSecret" class="tabular"></strong></p>
+                <form id="enable2faForm" class="form-stack">
+                  <div class="field">
+                    <label for="enable2faCode">Verify 6-Digit Code</label>
+                    <input id="enable2faCode" class="input tabular" type="text" maxlength="6" placeholder="000000" required />
+                  </div>
+                  <button type="submit" class="btn btn-success">Confirm &amp; Enable 2FA</button>
+                </form>
+              </div>
+
+              <form id="disable2faForm" class="form-stack hidden">
+                <div class="field">
+                  <label for="disable2faCode">Current 6-Digit Code to Disable 2FA</label>
+                  <input id="disable2faCode" class="input tabular" type="text" maxlength="6" placeholder="000000" required />
+                </div>
+                <button type="submit" class="btn btn-danger">Disable 2FA</button>
+              </form>
+            </article>
+
+            <article class="surface">
+              <div class="section-header">
+                <div>
+                  <h2 class="section-title">Owner Password Reset</h2>
+                  <p class="section-subtitle">Updating your password revokes all other active admin sessions.</p>
+                </div>
+              </div>
+              <form id="passwordForm" class="form-stack">
+                <div class="field">
+                  <label for="currentPassword">Current Password</label>
+                  <input id="currentPassword" class="input" type="password" autocomplete="current-password" />
+                </div>
+                <div class="field">
+                  <label for="newPassword">New Strong Password (10+ chars, upper, lower, digit)</label>
+                  <input id="newPassword" class="input" type="password" required autocomplete="new-password" />
+                </div>
+                <button type="submit" class="btn btn-primary">Update Owner Password</button>
+              </form>
+            </article>
+          </section>
+
+          <section class="surface">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">IP &amp; Device Sessions</h2>
+                <p class="section-subtitle">Sessions automatically expire after 8 hours. Revoke any unrecognized session.</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Device</th>
+                    <th>IP Address</th>
+                    <th>Method</th>
+                    <th>Last Active</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="sessionsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="platform" class="surface">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Admin Options &amp; Platform Defaults</h2>
+                <p id="infraStatusSummary" class="section-subtitle">Loading configuration...</p>
+              </div>
+            </div>
+            <form id="platformSettingsForm" class="form-grid">
+              <div class="field">
+                <label for="settingPlatformName">Platform Brand Name</label>
+                <input id="settingPlatformName" class="input" type="text" required />
+              </div>
+              <div class="field">
+                <label for="settingSupportEmail">Viewer Support Contact Email</label>
+                <input id="settingSupportEmail" class="input" type="email" />
+              </div>
+
+              <div class="field">
+                <label for="settingDefaultPriceInr">Default Event Access Price (INR ₹ — 0 = Free)</label>
+                <input id="settingDefaultPriceInr" class="input tabular" type="number" min="0" step="1" required />
+              </div>
+              <div class="field">
+                <label for="settingDefaultWatermark">Default Viewer Watermark Text</label>
+                <input id="settingDefaultWatermark" class="input" type="text" placeholder="Private Broadcast" />
+              </div>
+
+              <div class="field">
+                <label for="settingDefaultQuality">Default Broadcast Max Quality</label>
+                <select id="settingDefaultQuality" class="select">
+                  <option value="1080p">1080p Full HD</option>
+                  <option value="720p">720p HD</option>
+                  <option value="1440p">1440p QHD</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="settingCdnRegion">Primary CDN Origin Region</label>
+                <select id="settingCdnRegion" class="select">
+                  <option value="asia-south1">Mumbai (asia-south1)</option>
+                  <option value="asia-southeast1">Singapore (asia-southeast1)</option>
+                  <option value="eu-west1">Europe West (eu-west1)</option>
+                </select>
+              </div>
+
+              <div class="field field-full">
+                <label for="settingDefaultHlsBase">Default LL-HLS CDN Origin URL (Optional)</label>
+                <input id="settingDefaultHlsBase" class="input" type="url" placeholder="https://cdn.yourdomain.com/live/master.m3u8" />
+              </div>
+
+              <div class="field">
+                <label>Default Public Player Controls</label>
+                <label class="checkbox-row">
+                  <input id="settingDefaultPip" type="checkbox" checked />
+                  <span>Allow Picture-in-Picture (PiP) by default</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="settingDefaultQualitySwitch" type="checkbox" checked />
+                  <span>Allow quality switching by default</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="settingDefaultViewerPause" type="checkbox" checked />
+                  <span>Allow viewer play/pause by default</span>
+                </label>
+              </div>
+
+              <div class="field">
+                <label for="settingPaymentProvider">Active Payment Gateway Adapter</label>
+                <select id="settingPaymentProvider" class="select">
+                  <option value="sandbox">Sandbox Test Gateway</option>
+                  <option value="razorpay">Razorpay (India UPI / Cards / NetBanking)</option>
+                  <option value="cashfree">Cashfree PG (India UPI / Cards / NetBanking)</option>
+                </select>
+                <label class="checkbox-row">
+                  <input id="settingMethodUpi" type="checkbox" checked />
+                  <span>Enable UPI Checkout</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="settingMethodCard" type="checkbox" checked />
+                  <span>Enable Credit / Debit Cards</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="settingMethodNetbanking" type="checkbox" checked />
+                  <span>Enable Indian Net Banking</span>
+                </label>
+              </div>
+
+              <div class="field">
+                <label for="settingSessionTtlHours">Admin Session Expiration (Hours)</label>
+                <input id="settingSessionTtlHours" class="input tabular" type="number" min="1" max="72" required />
+              </div>
+              <div class="field">
+                <label for="settingMaxLoginAttempts">Max Failed Login Attempts Before Lockout</label>
+                <input id="settingMaxLoginAttempts" class="input tabular" type="number" min="3" max="20" required />
+              </div>
+              <div class="field">
+                <label for="settingLockoutMinutes">Account Lockout Duration (Minutes)</label>
+                <input id="settingLockoutMinutes" class="input tabular" type="number" min="5" max="120" required />
+              </div>
+              <div class="field">
+                <label>Emergency Broadcast Kill Switch</label>
+                <label class="checkbox-row">
+                  <input id="settingEmergencyShutdown" type="checkbox" />
+                  <span>Emergency Shutdown Active (blocks all public streams)</span>
+                </label>
+              </div>
+
+              <div class="field field-full">
+                <button type="submit" class="btn btn-primary">Save All Admin Options</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="surface">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Owner Security Audit Log</h2>
+                <p class="section-subtitle">Immutable server-side record of administrative actions.</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Target</th>
+                    <th>IP Address</th>
+                  </tr>
+                </thead>
+                <tbody id="auditLogsBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/assets/js/admin.js"></script>
+  </body>
+</html>
